@@ -2,6 +2,8 @@ use rand::Rng;
 
 const SPIN_ACCELERATION: f32 = 0.8;
 const SPIN_DECAY: f32 = 1.1;
+const MAX_FRAME_TIME: f32 = 0.25;
+const MAX_PHYSICS_STEP: f32 = 1.0 / 120.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaddleSize {
@@ -142,7 +144,7 @@ impl Game {
             waiting_to_serve: false,
             serve_direction: 1.0,
             serve_remaining: 0.0,
-            ball_speed: (if settings.fast { 500.0 } else { 330.0 }) * width / 800.0,
+            ball_speed: (if settings.fast { 560.0 } else { 390.0 }) * width / 800.0,
         };
         game.reset_ball(settings, None);
         game
@@ -201,11 +203,27 @@ impl Game {
         left_input: f32,
         right_input: f32,
     ) -> Vec<SoundEvent> {
+        let mut events = Vec::new();
+        let mut remaining = dt.clamp(0.0, MAX_FRAME_TIME);
+        while remaining > 0.0 && !self.paused && !self.game_over {
+            let step = remaining.min(MAX_PHYSICS_STEP);
+            events.extend(self.tick_step(settings, step, left_input, right_input));
+            remaining = (remaining - step).max(0.0);
+        }
+        events
+    }
+
+    fn tick_step(
+        &mut self,
+        settings: &Settings,
+        dt: f32,
+        left_input: f32,
+        right_input: f32,
+    ) -> Vec<SoundEvent> {
         let mut sound_events = Vec::new();
         if self.game_over || self.paused {
             return sound_events;
         }
-        let dt = dt.clamp(0.0, 0.05);
         let court = Court::new(self.width, self.height, settings);
         let half_paddle = court.paddle_height / 2.0;
         let previous_left_y = self.left_y;
@@ -403,6 +421,43 @@ mod tests {
             autoserve: true,
             ..Settings::default()
         }
+    }
+
+    #[test]
+    fn slow_frames_advance_ball_without_missing_paddle_hits() {
+        let settings = active_settings();
+        let mut game = Game::new(&settings, 800.0, 600.0);
+        game.serve_remaining = 0.0;
+        game.ball_x = 400.0;
+        game.ball_y = game.left_y;
+        game.ball_vx = 300.0;
+        game.ball_vy = 0.0;
+        game.tick(&settings, 0.1, 0.0, 0.0);
+        assert!((game.ball_x - 430.0).abs() < 0.01);
+
+        let court = Court::new(game.width, game.height, &settings);
+        game.ball_x = court.left_x + court.paddle_width + court.ball_radius + 40.0;
+        game.ball_y = game.left_y;
+        game.ball_vx = -560.0;
+        let events = game.tick(&settings, 0.1, 0.0, 0.0);
+        assert_eq!(events, vec![SoundEvent::PaddleHit]);
+        assert!(game.ball_vx > 0.0);
+    }
+
+    #[test]
+    fn serves_have_responsive_distinct_speed_settings() {
+        let mut settings = Settings::default();
+        let mut slow = Game::new(&settings, 800.0, 600.0);
+        slow.serve(&settings);
+        let slow_speed = slow.ball_vx.hypot(slow.ball_vy);
+
+        settings.fast = true;
+        let mut fast = Game::new(&settings, 800.0, 600.0);
+        fast.serve(&settings);
+        let fast_speed = fast.ball_vx.hypot(fast.ball_vy);
+
+        assert!(slow_speed >= 360.0);
+        assert!(fast_speed >= 520.0 && fast_speed > slow_speed);
     }
 
     #[test]

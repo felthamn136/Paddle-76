@@ -6,13 +6,16 @@ mod game;
 use audio::Audio;
 use eframe::egui::{self, Align2, Color32, Context, FontId, Id, Pos2, Rect, Sense, Stroke, Vec2};
 use game::{Controls, Court, Game, GameColour, PaddleSize, Settings, SoundEvent};
-use std::time::Duration;
 
 const BLACK: Color32 = Color32::BLACK;
-const SETUP_BACKGROUND: Color32 = Color32::from_rgb(30, 16, 12);
+const SETUP_BACKGROUND: Color32 = Color32::from_rgb(48, 20, 10);
 const CREAM: Color32 = Color32::from_rgb(244, 232, 193);
 const MUTED: Color32 = Color32::from_rgb(208, 208, 208);
 const SWITCH_FONT: &str = "righteous";
+const SETUP_HEADING_SIZE: f32 = 11.0;
+const BRONZE: Color32 = Color32::from_rgb(122, 49, 16);
+const ORANGE: Color32 = Color32::from_rgb(192, 75, 20);
+const AMBER: Color32 = Color32::from_rgb(244, 174, 67);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Screen {
@@ -44,8 +47,6 @@ struct PaddleApp {
     screen: Screen,
     settings: Settings,
     settings_banner: egui::TextureHandle,
-    switch_plate: egui::TextureHandle,
-    switch_lever: egui::TextureHandle,
     game: Option<Game>,
     notice: Option<String>,
     audio: Option<Audio>,
@@ -73,16 +74,6 @@ impl PaddleApp {
             "paddle76-settings-banner",
             include_bytes!("../assets/paddle76-banner-settings.png"),
         )?;
-        let switch_plate = load_texture(
-            ctx,
-            "switch-plate",
-            include_bytes!("../assets/switch-plate.png"),
-        )?;
-        let switch_lever = load_texture(
-            ctx,
-            "switch-lever",
-            include_bytes!("../assets/switch-lever.png"),
-        )?;
         let (audio, audio_error) = match Audio::new() {
             Ok(audio) => (Some(audio), None),
             Err(error) => {
@@ -94,8 +85,6 @@ impl PaddleApp {
             screen: Screen::Setup,
             settings: Settings::default(),
             settings_banner,
-            switch_plate,
-            switch_lever,
             game: None,
             notice: None,
             audio,
@@ -169,26 +158,42 @@ impl PaddleApp {
     }
 
     fn tick_game(&mut self, ctx: &Context, size: Vec2) {
-        let (escape, keyboard_serve, keyboard_replay, keyboard_left, keyboard_right) =
-            ctx.input(|input| {
-                let escape = input.key_pressed(egui::Key::Escape);
-                let serve = input.key_pressed(egui::Key::Space);
-                let replay = input.key_pressed(egui::Key::Enter);
-                let keyboard_controls = self.settings.controls == Controls::Keyboard;
-                let left = if keyboard_controls {
-                    f32::from(input.key_down(egui::Key::S))
-                        - f32::from(input.key_down(egui::Key::W))
-                } else {
-                    0.0
-                };
-                let right = if keyboard_controls && self.settings.players == 2 {
-                    f32::from(input.key_down(egui::Key::ArrowDown))
-                        - f32::from(input.key_down(egui::Key::ArrowUp))
-                } else {
-                    0.0
-                };
-                (escape, serve, replay, left, right)
+        let (
+            escape,
+            keyboard_pause,
+            keyboard_serve,
+            keyboard_replay,
+            keyboard_left,
+            keyboard_right,
+        ) = ctx.input(|input| {
+            let escape = input.key_pressed(egui::Key::Escape);
+            let pause = input.events.iter().any(|event| {
+                matches!(
+                    event,
+                    egui::Event::Key {
+                        key: egui::Key::P,
+                        pressed: true,
+                        repeat: false,
+                        ..
+                    }
+                )
             });
+            let serve = input.key_pressed(egui::Key::Space);
+            let replay = input.key_pressed(egui::Key::Enter);
+            let keyboard_controls = self.settings.controls == Controls::Keyboard;
+            let left = if keyboard_controls {
+                f32::from(input.key_down(egui::Key::S)) - f32::from(input.key_down(egui::Key::W))
+            } else {
+                0.0
+            };
+            let right = if keyboard_controls && self.settings.players == 2 {
+                f32::from(input.key_down(egui::Key::ArrowDown))
+                    - f32::from(input.key_down(egui::Key::ArrowUp))
+            } else {
+                0.0
+            };
+            (escape, pause, serve, replay, left, right)
+        });
 
         let (joystick_left, joystick_right, joystick_action) = if self.settings.controls
             == Controls::Joystick
@@ -256,6 +261,9 @@ impl PaddleApp {
             }
             return;
         }
+        if keyboard_pause {
+            game.toggle_pause();
+        }
         if game.is_paused() {
             return;
         }
@@ -284,12 +292,18 @@ impl PaddleApp {
 
     fn draw_setup(&mut self, ui: &mut egui::Ui, rect: Rect) -> Action {
         let painter = ui.painter().clone();
-        self.draw_settings_banner(&painter, rect, 0.24, 0.10);
+        let frame_rect = rect.shrink(8.0);
+        painter.rect_stroke(frame_rect, 12.0, Stroke::new(3.0_f32, BRONZE));
+        painter.rect_stroke(frame_rect.shrink(3.0), 10.0, Stroke::new(1.0_f32, AMBER));
+        self.draw_settings_banner(&painter, rect, 0.36, 0.10);
         painter.text(
             Pos2::new(rect.center().x, rect.top() + rect.height() * 0.235),
             Align2::CENTER_CENTER,
             "GAME SETUP",
-            FontId::proportional(24.0),
+            FontId::new(
+                SETUP_HEADING_SIZE,
+                egui::FontFamily::Name(SWITCH_FONT.into()),
+            ),
             CREAM,
         );
 
@@ -322,34 +336,28 @@ impl PaddleApp {
             let top = grid_top + row as f32 * (card_height + gap_y);
             let card_rect =
                 Rect::from_min_size(Pos2::new(left, top), Vec2::new(cell_width, card_height));
-            painter.rect_filled(card_rect, 6.0, Color32::from_rgb(43, 29, 22));
-            painter.rect_stroke(
-                card_rect,
-                6.0,
-                Stroke::new(1.0_f32, Color32::from_rgb(91, 69, 45)),
-            );
+            painter.rect_filled(card_rect, 8.0, Color32::from_rgb(68, 32, 16));
+            painter.rect_stroke(card_rect, 8.0, Stroke::new(2.5_f32, BRONZE));
+            painter.rect_stroke(card_rect.shrink(3.0), 6.0, Stroke::new(1.0_f32, AMBER));
             let title = setting_title(id);
             painter.text(
                 Pos2::new(card_rect.center().x, top + 14.0),
                 Align2::CENTER_CENTER,
                 title,
-                FontId::new(11.0, egui::FontFamily::Name(SWITCH_FONT.into())),
-                MUTED,
+                FontId::new(
+                    SETUP_HEADING_SIZE,
+                    egui::FontFamily::Name(SWITCH_FONT.into()),
+                ),
+                CREAM,
             );
             let slider_rect = Rect::from_min_max(
                 Pos2::new(left + 4.0, top + 25.0),
                 Pos2::new(left + cell_width - 4.0, top + card_height - 4.0),
             );
             let selected = self.setting_value(id);
-            if let Some(new_value) = draw_setting_slider(
-                ui,
-                slider_rect,
-                id,
-                setting_choices(id),
-                selected,
-                &self.switch_plate,
-                &self.switch_lever,
-            ) {
+            if let Some(new_value) =
+                draw_setting_slider(ui, slider_rect, id, setting_choices(id), selected)
+            {
                 self.set_setting(id, new_value);
                 self.notice = None;
             }
@@ -383,8 +391,8 @@ impl PaddleApp {
                         .strong()
                         .color(CREAM),
                 )
-                .fill(Color32::from_rgb(36, 36, 36))
-                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(80, 68, 46))),
+                .fill(BRONZE)
+                .stroke(Stroke::new(1.0_f32, AMBER)),
             )
             .clicked()
         {
@@ -678,7 +686,7 @@ impl eframe::App for PaddleApp {
         }
 
         if self.screen == Screen::Game {
-            ctx.request_repaint_after(Duration::from_millis(16));
+            ctx.request_repaint();
         }
     }
 }
@@ -731,22 +739,27 @@ fn draw_setting_slider(
     id: SettingId,
     choices: &[&str],
     selected: usize,
-    plate_texture: &egui::TextureHandle,
-    lever_texture: &egui::TextureHandle,
 ) -> Option<usize> {
     let response = ui.interact(rect, Id::new(("setting", id)), Sense::click_and_drag());
     let painter = ui.painter();
-    let scale = rect.height() / 136.0;
-    let plate_height = 96.0 * scale;
+    let plate_height = (rect.height() - 6.0).max(0.0);
+    let plate_width = (plate_height * 0.3).min(rect.width() * 0.3);
     let plate_rect = Rect::from_center_size(
-        rect.center(),
-        Vec2::new(plate_height * 365.0 / 978.0, plate_height),
+        Pos2::new(rect.left() + 10.0 + plate_width / 2.0, rect.center().y),
+        Vec2::new(plate_width, plate_height),
     );
-    let lever_size = Vec2::splat(plate_rect.width() * 185.0 / 365.0);
-    let track_top = plate_rect.top() + plate_height * 0.13 + lever_size.y / 2.0;
-    let track_bottom = plate_rect.top() + plate_height * 0.84 - lever_size.y / 2.0;
-    let uv = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
-    painter.image(plate_texture.id(), plate_rect, uv, Color32::WHITE);
+    let lever_size = Vec2::splat(plate_width * 0.65);
+    let track_top = plate_rect.top() + lever_size.y / 2.0 + 5.0;
+    let track_bottom = plate_rect.bottom() - lever_size.y / 2.0 - 5.0;
+    painter.rect_filled(plate_rect.translate(Vec2::new(1.5, 2.0)), 4.0, BLACK);
+    painter.rect_filled(plate_rect, 4.0, BRONZE);
+    painter.rect_stroke(plate_rect, 4.0, Stroke::new(1.5_f32, ORANGE));
+    painter.rect_stroke(plate_rect.shrink(2.5), 3.0, Stroke::new(1.0_f32, AMBER));
+    let track = Rect::from_center_size(
+        plate_rect.center(),
+        Vec2::new(plate_width * 0.52, plate_height * 0.75),
+    );
+    painter.rect_filled(track, 2.0, Color32::from_rgb(28, 12, 7));
 
     let positions: Vec<f32> = if choices.len() == 1 {
         vec![track_top]
@@ -758,42 +771,39 @@ fn draw_setting_slider(
             .collect()
     };
     for (index, label) in choices.iter().enumerate() {
-        let (position, align) = if index == 0 {
-            (
-                Pos2::new(rect.center().x, rect.top() + 8.0 * scale),
-                Align2::CENTER_CENTER,
-            )
-        } else if index == choices.len() - 1 {
-            (
-                Pos2::new(rect.center().x, rect.bottom() - 8.0 * scale),
-                Align2::CENTER_CENTER,
-            )
-        } else {
-            (
-                Pos2::new(plate_rect.left() - 3.0 * scale, positions[index]),
-                Align2::RIGHT_CENTER,
-            )
-        };
         let color = if index == selected {
-            Color32::from_rgb(255, 225, 163)
+            CREAM
         } else {
-            Color32::from_rgb(156, 135, 96)
+            Color32::from_rgb(185, 157, 125)
         };
+        let label_y = positions[index];
+        let marker_x = plate_rect.right() + 6.0;
+        painter.line_segment(
+            [
+                Pos2::new(marker_x, label_y),
+                Pos2::new(marker_x + 5.0, label_y),
+            ],
+            Stroke::new(1.5_f32, color),
+        );
         painter.text(
-            position,
-            align,
+            Pos2::new(marker_x + 9.0, label_y),
+            Align2::LEFT_CENTER,
             *label,
-            FontId::new(
-                (9.0 * scale).max(7.0),
-                egui::FontFamily::Name(SWITCH_FONT.into()),
-            ),
+            FontId::new(9.0, egui::FontFamily::Name(SWITCH_FONT.into())),
             color,
         );
     }
 
     let knob_y = positions[selected.min(positions.len() - 1)];
-    let knob = Rect::from_center_size(Pos2::new(rect.center().x, knob_y), lever_size);
-    painter.image(lever_texture.id(), knob, uv, Color32::WHITE);
+    let knob = Rect::from_center_size(Pos2::new(plate_rect.center().x, knob_y), lever_size);
+    painter.rect_filled(
+        knob.translate(Vec2::new(1.0, 2.0)),
+        3.0,
+        Color32::from_rgb(20, 8, 4),
+    );
+    painter.rect_filled(knob, 3.0, Color32::from_rgb(230, 190, 133));
+    painter.rect_stroke(knob, 3.0, Stroke::new(1.0_f32, AMBER));
+    painter.rect_filled(knob.shrink(2.0), 2.0, CREAM);
 
     if response.dragged() || response.clicked() {
         if let Some(pos) = response.interact_pointer_pos() {
@@ -862,6 +872,75 @@ fn main() -> eframe::Result<()> {
 }
 
 #[cfg(test)]
+mod pause_tests {
+    use super::*;
+
+    fn app(ctx: &Context, controls: Controls) -> PaddleApp {
+        let settings = Settings {
+            controls,
+            ..Settings::default()
+        };
+        let game = Game::new(&settings, 800.0, 450.0);
+        PaddleApp {
+            screen: Screen::Game,
+            settings,
+            settings_banner: ctx.load_texture(
+                "test-banner",
+                egui::ColorImage::new([1, 1], Color32::WHITE),
+                egui::TextureOptions::NEAREST,
+            ),
+            game: Some(game),
+            notice: None,
+            audio: None,
+            audio_error: None,
+            gilrs: None,
+            joystick_ids: Vec::new(),
+            joystick_south_pressed: Vec::new(),
+        }
+    }
+
+    fn key_event(pressed: bool, repeat: bool) -> egui::Event {
+        egui::Event::Key {
+            key: egui::Key::P,
+            physical_key: Some(egui::Key::P),
+            pressed,
+            repeat,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    fn tick_with_key(ctx: &Context, app: &mut PaddleApp, event: egui::Event) {
+        let input = egui::RawInput {
+            events: vec![event],
+            ..Default::default()
+        };
+        let _ = ctx.run(input, |ctx| app.tick_game(ctx, Vec2::new(800.0, 450.0)));
+    }
+
+    #[test]
+    fn p_pauses_and_resumes_without_repeating_in_both_control_modes() {
+        for controls in [Controls::Keyboard, Controls::Joystick] {
+            let ctx = Context::default();
+            let mut app = app(&ctx, controls);
+            tick_with_key(&ctx, &mut app, key_event(true, false));
+            assert!(app.game.as_ref().unwrap().is_paused());
+
+            tick_with_key(&ctx, &mut app, key_event(true, true));
+            assert!(app.game.as_ref().unwrap().is_paused());
+
+            tick_with_key(&ctx, &mut app, key_event(false, false));
+            tick_with_key(&ctx, &mut app, key_event(true, false));
+            assert!(!app.game.as_ref().unwrap().is_paused());
+
+            app.game.as_mut().unwrap().game_over = true;
+            tick_with_key(&ctx, &mut app, key_event(false, false));
+            tick_with_key(&ctx, &mut app, key_event(true, false));
+            assert!(!app.game.as_ref().unwrap().is_paused());
+        }
+    }
+}
+
+#[cfg(test)]
 mod joystick_tests {
     use super::gamepad_vertical_input;
 
@@ -876,7 +955,76 @@ mod joystick_tests {
 
 #[cfg(test)]
 mod layout_tests {
-    use super::{gameplay_rect, Pos2, Rect, Vec2};
+    use super::{
+        draw_setting_slider, egui, gameplay_rect, Pos2, Rect, SettingId, Vec2, SWITCH_FONT,
+    };
+
+    fn slider_frame(
+        ctx: &egui::Context,
+        events: Vec<egui::Event>,
+        choices: &[&str],
+        selected: &mut usize,
+    ) {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(300.0, 200.0))),
+            events,
+            ..Default::default()
+        };
+        let _ = ctx.run(input, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                let rect = Rect::from_min_max(Pos2::new(20.0, 30.0), Pos2::new(160.0, 150.0));
+                if let Some(value) =
+                    draw_setting_slider(ui, rect, SettingId::Colour, choices, *selected)
+                {
+                    *selected = value;
+                }
+            });
+        });
+    }
+
+    #[test]
+    fn redesigned_sliders_select_all_two_and_three_position_choices() {
+        let ctx = egui::Context::default();
+        let mut fonts = egui::FontDefinitions::default();
+        fonts.font_data.insert(
+            SWITCH_FONT.to_owned(),
+            egui::FontData::from_static(include_bytes!("../assets/Righteous-Regular.ttf")),
+        );
+        fonts.families.insert(
+            egui::FontFamily::Name(SWITCH_FONT.into()),
+            vec![SWITCH_FONT.to_owned()],
+        );
+        ctx.set_fonts(fonts);
+
+        for choices in [&["SLOW", "FAST"][..], &["WHITE", "GREEN", "AMBER"][..]] {
+            let mut selected = 0;
+            slider_frame(&ctx, vec![], choices, &mut selected);
+            for (index, y) in if choices.len() == 2 {
+                vec![(1, 145.0), (0, 35.0)]
+            } else {
+                vec![(1, 90.0), (2, 145.0), (0, 35.0)]
+            } {
+                let pos = Pos2::new(100.0, y);
+                for pressed in [true, false] {
+                    slider_frame(
+                        &ctx,
+                        vec![
+                            egui::Event::PointerMoved(pos),
+                            egui::Event::PointerButton {
+                                pos,
+                                button: egui::PointerButton::Primary,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            },
+                        ],
+                        choices,
+                        &mut selected,
+                    );
+                }
+                assert_eq!(selected, index);
+            }
+        }
+    }
 
     #[test]
     fn gameplay_fits_and_centers_on_wide_tall_and_four_by_three_windows() {

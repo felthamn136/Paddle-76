@@ -22,9 +22,12 @@ The setup screen offers one or two players, paddle size, ball angle and speed,
 colour, scanlines, keyboard or joystick controls, and autoserve. Paddle movement
 and off-centre hits add slice and spin. First to 11 points with a two-point
 lead wins.
+Ball movement uses short physics steps to keep rallies responsive during
+occasional slow frames; choose slow or fast ball speed in setup.
 
 - Player 1: W/S; player 2: up/down arrows.
-- Space serves; Escape returns to setup; Enter starts a new match after a win.
+- Space serves; P pauses or resumes; Escape returns to setup; Enter starts a
+  new match after a win.
 - Joysticks use the left stick or D-pad to move and the South button (A/X) to
   serve or replay. The Pause/Resume button pauses play.
 
