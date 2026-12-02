@@ -8,20 +8,24 @@ from PIL import Image, ImageDraw, ImageFont
 
 PORT_DIR = Path(__file__).resolve().parent
 FONT = PORT_DIR.parent.parent / "assets" / "Righteous-Regular.ttf"
+
+
 def draw_banner(draw: ImageDraw.ImageDraw) -> None:
-    title = ImageFont.truetype(str(FONT), 35)
-    for y in (2, 6, 10, 14, 18):
-        draw.line([(0, y), (64, y + 2), (128, y + 3),
-                   (192, y + 2), (255, y)], fill=1)
-    draw.rounded_rectangle((4, 25, 251, 75), radius=9, outline=1, width=2)
-    draw.text((12, 27), "PADDLE'76", font=title, fill=1, stroke_width=0)
-    draw.rounded_rectangle((207, 32, 243, 68), radius=5, outline=1, width=2)
-    draw.rounded_rectangle((212, 39, 215, 61), radius=1, fill=1)
-    draw.rounded_rectangle((235, 39, 238, 61), radius=1, fill=1)
-    draw.rectangle((223, 48, 227, 52), fill=1)
-    for y in (80, 84, 88, 92):
-        draw.line([(0, y + 2), (64, y), (128, y - 1),
-                   (192, y), (255, y + 2)], fill=1)
+    title = ImageFont.truetype(str(FONT), 30)
+    draw.rounded_rectangle((2, 8, 253, 87), radius=9, outline=1, width=2)
+    draw.rounded_rectangle((5, 11, 250, 84), radius=7, outline=1)
+    for offset in (0, 3, 6):
+        draw.line([(7, 17 + offset), (11 + offset, 21 + offset),
+                   (11 + offset, 64 - offset), (25 + offset, 80)], fill=1)
+        draw.line([(248, 17 + offset), (244 - offset, 21 + offset),
+                   (244 - offset, 64 - offset), (230 - offset, 80)], fill=1)
+    draw.text((20, 24), "PADDLE'76", font=title, fill=1)
+    draw.rounded_rectangle((193, 24, 241, 72), radius=6, outline=1, width=2)
+    draw.rounded_rectangle((197, 28, 237, 68), radius=4, outline=1)
+    draw.rounded_rectangle((201, 36, 204, 60), radius=1, fill=1)
+    draw.rounded_rectangle((230, 36, 233, 60), radius=1, fill=1)
+    draw.line((205, 48, 229, 48), fill=1)
+    draw.ellipse((214, 45, 220, 51), outline=1)
 
 
 def banner_attributes() -> bytearray:

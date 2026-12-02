@@ -17,9 +17,11 @@
         <Component Id="FontLicense">
           <File Source="$(var.RootDir)/assets/Righteous-OFL.txt" KeyPath="yes" />
         </Component>
-        <Component Id="ProjectNotices">
+        <Component Id="ProjectLicense">
           <File Source="$(var.RootDir)/LICENSE" KeyPath="yes" />
-          <File Source="$(var.RootDir)/THIRD_PARTY_LICENSES.html" />
+        </Component>
+        <Component Id="ThirdPartyNotices">
+          <File Source="$(var.RootDir)/THIRD_PARTY_LICENSES.html" KeyPath="yes" />
         </Component>
       </Directory>
     </StandardDirectory>
@@ -46,7 +48,8 @@
     <Feature Id="Game" Title="Paddle '76" Level="1" AllowAbsent="no">
       <ComponentRef Id="GameFiles" />
       <ComponentRef Id="FontLicense" />
-      <ComponentRef Id="ProjectNotices" />
+      <ComponentRef Id="ProjectLicense" />
+      <ComponentRef Id="ThirdPartyNotices" />
       <ComponentRef Id="MenuShortcut" />
     </Feature>
     <Feature Id="Desktop" Title="Desktop shortcut"
