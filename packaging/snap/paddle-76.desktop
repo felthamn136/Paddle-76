@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Paddle '76
+Comment=Retro arcade paddle game
+Exec=paddle-76
+Icon=${SNAP}/meta/gui/paddle76.png
+Terminal=false
+Type=Application
+Categories=Game;ArcadeGame;

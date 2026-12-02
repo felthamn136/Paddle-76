@@ -14,7 +14,7 @@ def draw_banner(draw: ImageDraw.ImageDraw) -> None:
         draw.line([(0, y), (64, y + 2), (128, y + 3),
                    (192, y + 2), (255, y)], fill=1)
     draw.rounded_rectangle((4, 25, 251, 75), radius=9, outline=1, width=2)
-    draw.text((12, 27), "PONG'76", font=title, fill=1, stroke_width=0)
+    draw.text((12, 27), "PADDLE'76", font=title, fill=1, stroke_width=0)
     draw.rounded_rectangle((207, 32, 243, 68), radius=5, outline=1, width=2)
     draw.rounded_rectangle((212, 39, 215, 61), radius=1, fill=1)
     draw.rounded_rectangle((235, 39, 238, 61), radius=1, fill=1)
@@ -84,7 +84,7 @@ def main() -> None:
     body = ImageFont.truetype(str(FONT), 13)
     lines = (
         "An experimental build to see if",
-        "Copilot AI could build a bong",
+        "Copilot AI could build a paddle",
         "game in z80 machine code under",
         "the direction of a human!",
     )

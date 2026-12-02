@@ -42,31 +42,33 @@ case "$TARGET_DIR" in
     /*) ;;
     *) TARGET_DIR="$PWD/$TARGET_DIR" ;;
 esac
-EXE="$TARGET_DIR/$TARGET/release/pong76.exe"
+EXE="$TARGET_DIR/$TARGET/release/paddle76.exe"
 
 cargo build --manifest-path "$ROOT/Cargo.toml" --release --target "$TARGET"
 mkdir -p "$ROOT/dist"
-STAGING="$(mktemp -d "${TMPDIR:-/tmp}/pong76-portable.XXXXXX")"
+STAGING="$(mktemp -d "${TMPDIR:-/tmp}/paddle76-portable.XXXXXX")"
 trap 'rm -rf "$STAGING"' EXIT HUP INT TERM
 if [ -n "${WIX_WINE_DOTNET:-}" ]; then
     wine "$WIX_WINE_DOTNET" "$(winepath -w "$WIX_WINE_DLL")" build -arch x64 \
         -ext "$(winepath -w "$WIX_UI_EXTENSION")" \
         -d "ExePath=$(winepath -w "$EXE")" -d "RootDir=$(winepath -w "$ROOT")" \
         "$(winepath -w "$SCRIPT_DIR/installer.wxs")" \
-        -pdbtype none -o "$(winepath -w "$STAGING/Pong-76-Setup.msi")"
+        -pdbtype none -o "$(winepath -w "$STAGING/Paddle-76-Setup.msi")"
 else
     "$WIX" build -arch x64 -ext WixToolset.UI.wixext \
         -d "ExePath=$EXE" -d "RootDir=$ROOT" \
-        "$SCRIPT_DIR/installer.wxs" -pdbtype none -o "$STAGING/Pong-76-Setup.msi"
+        "$SCRIPT_DIR/installer.wxs" -pdbtype none -o "$STAGING/Paddle-76-Setup.msi"
 fi
 
-cp "$EXE" "$STAGING/pong76.exe"
-cp "$ROOT/assets/pong76-icon.ico" "$STAGING/pong76.ico"
+cp "$EXE" "$STAGING/paddle76.exe"
+cp "$ROOT/assets/paddle76-icon.ico" "$STAGING/paddle76.ico"
 cp "$ROOT/assets/Righteous-OFL.txt" "$STAGING/Righteous-OFL.txt"
+cp "$ROOT/LICENSE" "$STAGING/LICENSE.txt"
+cp "$ROOT/THIRD_PARTY_LICENSES.html" "$STAGING/THIRD_PARTY_LICENSES.html"
 (
     cd "$STAGING"
-    zip -q portable.zip pong76.exe pong76.ico Righteous-OFL.txt
+    zip -q portable.zip paddle76.exe paddle76.ico Righteous-OFL.txt LICENSE.txt THIRD_PARTY_LICENSES.html
 )
-cp "$STAGING/Pong-76-Setup.msi" "$ROOT/dist/Pong-76-Setup.msi"
-cp "$STAGING/portable.zip" "$ROOT/dist/Pong-76-Portable.zip"
-printf 'Created %s/dist/Pong-76-Setup.msi and Pong-76-Portable.zip\n' "$ROOT"
+cp "$STAGING/Paddle-76-Setup.msi" "$ROOT/dist/Paddle-76-Setup.msi"
+cp "$STAGING/portable.zip" "$ROOT/dist/Paddle-76-Portable.zip"
+printf 'Created %s/dist/Paddle-76-Setup.msi and Paddle-76-Portable.zip\n' "$ROOT"

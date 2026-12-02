@@ -10,16 +10,16 @@ from pathlib import Path
 
 
 PORT_DIR = Path(__file__).resolve().parent
-SOURCE = PORT_DIR / "pong76.asm"
-OUTPUT = PORT_DIR / "pong76.tap"
+SOURCE = PORT_DIR / "paddle76.asm"
+OUTPUT = PORT_DIR / "paddle76.tap"
 LOADING_SCREEN = PORT_DIR / "loading.scr"
 LOAD_ADDRESS = 30000
 SCREEN_ADDRESS = 16384
 SCREEN_SIZE = 6912
 BASIC_START_LINE = 10
-PROGRAM_NAME = b"PONG76    "
-SCREEN_NAME = b"PONG76SCR "
-CODE_NAME = b"PONG76    "
+PROGRAM_NAME = b"PADDLE76  "
+SCREEN_NAME = b"PADDLESCR "
+CODE_NAME = b"PADDLE76  "
 
 
 def basic_number(value: int) -> bytes:
@@ -98,7 +98,7 @@ def main() -> None:
         )
 
     with tempfile.TemporaryDirectory() as temp_dir:
-        binary = Path(temp_dir) / "pong76.bin"
+        binary = Path(temp_dir) / "paddle76.bin"
         subprocess.run(
             [assembler, "--bin", str(SOURCE), str(binary)],
             check=True,

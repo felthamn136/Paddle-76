@@ -29,7 +29,7 @@ def bitmap_address(x, y):
 class TapeTests(unittest.TestCase):
     def test_autostart_loader_and_screen_blocks(self):
         with tempfile.TemporaryDirectory() as temp:
-            tape = Path(temp) / "pong76.tap"
+            tape = Path(temp) / "paddle76.tap"
             subprocess.run(
                 [sys.executable, str(PORT_DIR / "build.py"), "--output", str(tape)],
                 check=True,
@@ -61,10 +61,10 @@ class TapeTests(unittest.TestCase):
         )
         self.assertEqual(blocks[1][1:-1], loader)
         self.assertEqual(struct.unpack_from("<HHH", blocks[0], 12), (len(loader), 10, len(loader)))
-        self.assertEqual(blocks[2][1:12], b"\x03PONG76SCR ")
+        self.assertEqual(blocks[2][1:12], b"\x03PADDLESCR ")
         self.assertEqual(struct.unpack_from("<HHH", blocks[2], 12), (6912, 16384, 32768))
         self.assertEqual(blocks[3][1:-1], (PORT_DIR / "loading.scr").read_bytes())
-        self.assertEqual(blocks[4][1:12], b"\x03PONG76    ")
+        self.assertEqual(blocks[4][1:12], b"\x03PADDLE76  ")
         self.assertEqual(struct.unpack_from("<HHH", blocks[4], 12), (len(blocks[5]) - 2, 30000, 32768))
         self.assertTrue(blocks[5][1:-1].endswith((PORT_DIR / "menu.scr").read_bytes()))
 
@@ -82,10 +82,10 @@ class SpectrumTests(unittest.TestCase):
         cls.lib.z80ex_step.argtypes = [PTR]
         cls.lib.z80ex_step.restype = ctypes.c_int
         with tempfile.TemporaryDirectory() as temp:
-            binary = Path(temp) / "pong76.bin"
-            symbols = Path(temp) / "pong76.sym"
+            binary = Path(temp) / "paddle76.bin"
+            symbols = Path(temp) / "paddle76.sym"
             subprocess.run(
-                ["pasmo", "--bin", "pong76.asm", str(binary), str(symbols)],
+                ["pasmo", "--bin", "paddle76.asm", str(binary), str(symbols)],
                 cwd=PORT_DIR,
                 check=True,
             )

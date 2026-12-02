@@ -40,7 +40,7 @@ enum SettingId {
     Autoserve,
 }
 
-struct PongApp {
+struct PaddleApp {
     screen: Screen,
     settings: Settings,
     settings_banner: egui::TextureHandle,
@@ -55,7 +55,7 @@ struct PongApp {
     joystick_south_pressed: Vec<bool>,
 }
 
-impl PongApp {
+impl PaddleApp {
     fn new(ctx: &Context) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         let mut fonts = egui::FontDefinitions::default();
         fonts.font_data.insert(
@@ -70,8 +70,8 @@ impl PongApp {
 
         let settings_banner = load_texture(
             ctx,
-            "pong76-settings-banner",
-            include_bytes!("../assets/pong76-banner-settings.png"),
+            "paddle76-settings-banner",
+            include_bytes!("../assets/paddle76-banner-settings.png"),
         )?;
         let switch_plate = load_texture(
             ctx,
@@ -107,7 +107,7 @@ impl PongApp {
     }
 }
 
-impl PongApp {
+impl PaddleApp {
     fn draw_settings_banner(
         &self,
         painter: &egui::Painter,
@@ -638,7 +638,7 @@ impl PongApp {
     }
 }
 
-impl eframe::App for PongApp {
+impl eframe::App for PaddleApp {
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         let mut action = Action::None;
         let mut game_size = Vec2::ZERO;
@@ -838,16 +838,16 @@ fn gamepad_vertical_input(stick_y: f32, dpad_up: bool, dpad_down: bool) -> f32 {
 }
 
 fn main() -> eframe::Result<()> {
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/pong76-icon.png"))
-        .expect("embedded Pong '76 icon must be a valid PNG");
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/paddle76-icon.png"))
+        .expect("embedded Paddle '76 icon must be a valid PNG");
     let app_id = if std::env::var_os("SNAP").is_some() {
-        "pong-76"
+        "paddle-76"
     } else {
-        "io.github.felthamn136.Pong76"
+        "io.github.felthamn136.Paddle76"
     };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Pong '76")
+            .with_title("Paddle '76")
             .with_app_id(app_id)
             .with_icon(icon)
             .with_inner_size([960.0, 540.0])
@@ -855,9 +855,9 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
     eframe::run_native(
-        "Pong '76",
+        "Paddle '76",
         options,
-        Box::new(|creation_context| Ok(Box::new(PongApp::new(&creation_context.egui_ctx)?))),
+        Box::new(|creation_context| Ok(Box::new(PaddleApp::new(&creation_context.egui_ctx)?))),
     )
 }
 

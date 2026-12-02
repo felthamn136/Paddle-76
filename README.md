@@ -1,12 +1,20 @@
-# Pong '76
+# Paddle '76
 
 <p align="center">
-  <img src="assets/pong76-banner.png" alt="Pong '76 logo on a retro striped background" width="600">
+  <img src="assets/paddle76-banner.png" alt="Paddle '76 logo on a retro striped background" width="600">
 </p>
 
-Pong '76 is an experimental Copilot AI-developed game inspired by the
-late-1970s Grandstand *Squash* consoles. It includes a Rust desktop game and
-a port for the ZX Spectrum 48K.
+Paddle '76 is an experimental game inspired by the late-1970s Grandstand
+*Squash* consoles. It includes a Rust desktop game and a port for the ZX
+Spectrum 48K. The project was developed by the repository owner, Neil Feltham,
+with AI assistance from GitHub Copilot.
+
+Paddle '76 is an independent, unofficial project. It is not affiliated with,
+endorsed by, or sponsored by Atari, Sinclair, Amstrad, Sky, Grandstand, or
+any other owner of third-party names or trademarks mentioned in this project.
+ZX Spectrum and Sinclair are referenced descriptively for compatibility and
+inspiration. Grandstand and Squash are referenced as historical console
+inspiration.
 
 ## Desktop game
 
@@ -23,7 +31,14 @@ lead wins.
 If audio output is unavailable, the game remains playable and reports the
 error in the UI and terminal.
 
-Install Rust and Cargo, then run:
+Install Rust and Cargo. On Debian or Ubuntu, install the native build
+dependencies first:
+
+```bash
+sudo apt install pkg-config libudev-dev libasound2-dev
+```
+
+Then run:
 
 ```bash
 cargo run
@@ -31,12 +46,12 @@ cargo test
 ```
 
 If a network drive causes incremental compilation cache errors, use
-`CARGO_TARGET_DIR="$HOME/.cache/pong76-target" cargo run` (or `cargo test`).
+`CARGO_TARGET_DIR="$HOME/.cache/paddle76-target" cargo run` (or `cargo test`).
 Linux packaging scripts expect the default `target` directory.
 
 ## ZX Spectrum 48K version
 
-Load the [Spectrum TAP](ports/zx-spectrum/pong76.tap) with `LOAD ""`. Its BASIC
+Load the [Spectrum TAP](ports/zx-spectrum/paddle76.tap) with `LOAD ""`. Its BASIC
 loader displays a loading screen, loads the Z80 game at address 30000 and
 starts it automatically. The menu plays an original beeper tune; wall and
 paddle hits have different pitches. First to 11 with a two-point lead wins.
@@ -66,7 +81,7 @@ For the Spectrum regression tests, install Pasmo and libz80ex, then run
 ### Linux AppImage
 
 The x86_64 AppImage is available at
-[dist/Pong-76-x86_64.AppImage](./dist/Pong-76-x86_64.AppImage). To rebuild it,
+[dist/Paddle-76-x86_64.AppImage](./dist/Paddle-76-x86_64.AppImage). To rebuild it,
 install `appimagetool` and run:
 
 ```bash
@@ -76,7 +91,7 @@ APPIMAGETOOL=/path/to/appimagetool packaging/linux/build-appimage.sh
 ### Linux Snap
 
 The amd64 Snap package is available at
-[dist/pong-76_0.1.0_amd64.snap](./dist/pong-76_0.1.0_amd64.snap). To rebuild
+[dist/paddle-76_0.1.0_amd64.snap](./dist/paddle-76_0.1.0_amd64.snap). To rebuild
 it, run:
 
 ```bash
@@ -86,13 +101,13 @@ packaging/snap/build-snap.sh
 Install the local package with:
 
 ```bash
-sudo snap install --dangerous dist/pong-76_0.1.0_amd64.snap
+sudo snap install --dangerous dist/paddle-76_0.1.0_amd64.snap
 ```
 
 ### Linux Flatpak
 
 The x86_64 Flatpak bundle is available at
-[dist/Pong-76.flatpak](./dist/Pong-76.flatpak). To rebuild it, install Cargo,
+[dist/Paddle-76.flatpak](./dist/Paddle-76.flatpak). To rebuild it, install Cargo,
 the Flatpak CLI, and the Freedesktop Platform 26.08 runtime, then run:
 
 ```bash
@@ -102,15 +117,15 @@ packaging/flatpak/build-flatpak.sh
 Install the local bundle with:
 
 ```bash
-flatpak install --user dist/Pong-76.flatpak
+flatpak install --user dist/Paddle-76.flatpak
 ```
 
 ### Windows
 
-The x86_64 [WiX installer](./dist/Pong-76-Setup.msi) includes a feature
+The x86_64 [WiX installer](./dist/Paddle-76-Setup.msi) includes a feature
 selection screen where the optional desktop shortcut can be enabled. It
 installs a Start Menu shortcut and can be removed through Windows settings.
-The [portable ZIP](./dist/Pong-76-Portable.zip) can be extracted and run
+The [portable ZIP](./dist/Paddle-76-Portable.zip) can be extracted and run
 without installation.
 
 To rebuild on Linux, install Rust, the `x86_64-pc-windows-gnu` Rust target,
@@ -127,6 +142,24 @@ For WiX under Wine, set `WIX_WINE_DOTNET`, `WIX_WINE_DLL` and
 
 ## Credits
 
-Created by Neil Feltham with Copilot to explore AI-assisted game development.
 The Righteous font by Astigmatic is distributed under the
 [SIL Open Font License](assets/Righteous-OFL.txt).
+
+## Licensing
+
+The Paddle '76 source code is licensed under the
+[MIT License](LICENSE). The Righteous font remains separately licensed under
+the SIL Open Font License. Generated
+[third-party dependency notices](THIRD_PARTY_LICENSES.html) cover Rust crates
+and their licence texts.
+
+Asset authorship and licence status are recorded in
+[ASSETS.md](ASSETS.md).
+
+Regenerate the dependency notices after changing dependencies:
+
+```bash
+cargo about generate -c about.toml \
+  resources/cargo-about.hbs \
+  -o THIRD_PARTY_LICENSES.html
+```

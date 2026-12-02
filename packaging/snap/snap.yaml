@@ -1,15 +1,15 @@
-name: pong-76
+name: paddle-76
 version: '0.1.0'
-summary: Retro arcade Pong game
+summary: Retro arcade paddle game
 description: |
-  Pong '76 is a retro arcade game with keyboard and joystick controls.
+  Paddle '76 is a retro arcade game with keyboard and joystick controls.
 base: core26
 confinement: strict
 grade: stable
 
 apps:
-  pong-76:
-    command: bin/pong76
+  paddle-76:
+    command: bin/paddle76
     plugs:
       - audio-playback
       - desktop

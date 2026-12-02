@@ -2,4 +2,4 @@
 set -eu
 
 export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-exec "$APPDIR/usr/bin/pong76" "$@"
+exec "$APPDIR/usr/bin/paddle76" "$@"

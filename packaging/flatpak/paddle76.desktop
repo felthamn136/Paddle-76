@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Paddle '76
+Comment=Retro arcade paddle game
+Exec=paddle76
+Icon=io.github.felthamn136.Paddle76
+Terminal=false
+Type=Application
+Categories=Game;ArcadeGame;

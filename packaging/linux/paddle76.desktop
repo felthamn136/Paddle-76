@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=Pong '76
-Comment=Retro arcade Pong game
+Name=Paddle '76
+Comment=Retro arcade paddle game
 Exec=AppRun
-Icon=pong76
+Icon=paddle76
 Terminal=false
 Type=Application
 Categories=Game;ArcadeGame;
