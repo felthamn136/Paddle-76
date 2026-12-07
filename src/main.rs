@@ -6,7 +6,6 @@ mod game;
 use audio::Audio;
 use eframe::egui::{self, Align2, Color32, Context, FontId, Id, Pos2, Rect, Sense, Stroke, Vec2};
 use game::{Controls, Court, Game, GameColour, PaddleSize, Settings, SoundEvent};
-
 const BLACK: Color32 = Color32::BLACK;
 const SETUP_BACKGROUND: Color32 = Color32::from_rgb(48, 20, 10);
 const CREAM: Color32 = Color32::from_rgb(244, 232, 193);
@@ -271,10 +270,10 @@ impl PaddleApp {
             game.serve(&self.settings);
         }
 
-        let dt = ctx.input(|input| input.stable_dt);
+        let dt = ctx.input(|input| input.stable_dt);   
         let sound_events = game.tick(&self.settings, dt, left, right);
-        for event in sound_events {
-            self.play_sound(event);
+        for _event in sound_events {
+             self.play_sound(_event);
         }
     }
 
@@ -862,6 +861,7 @@ fn main() -> eframe::Result<()> {
             .with_icon(icon)
             .with_inner_size([960.0, 540.0])
             .with_min_inner_size([640.0, 480.0]),
+            renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
     eframe::run_native(
