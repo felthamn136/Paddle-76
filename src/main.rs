@@ -861,7 +861,6 @@ fn main() -> eframe::Result<()> {
             .with_icon(icon)
             .with_inner_size([960.0, 540.0])
             .with_min_inner_size([640.0, 480.0]),
-            renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
     eframe::run_native(
